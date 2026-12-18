@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>도심 속 작은 예배당</title>
-<meta name="claude:search" content="PC와 모바일 가로 화면에서 즐기는 3D 온라인 가상 교회. 도심 한가운데 광장 북쪽에 예배당, 서쪽에 카페, 동쪽에 학교·문화센터가 있고 도로에는 차가 오간다. 어린 양 캐릭터가 되어 분수와 벤치가 있는 만남의 광장에서 다른 사람과 인사하고, 대리석 기둥과 샹들리에가 있는 고급스러운 예배당 안에 들어가 기도하고 촛불을 켜고 종을 치고 오르간 찬송을 듣는다. 말씀은 저작권이 만료된 개역한글판. 온라인 절 산사와 비슷한 힐링형 가상 예배 공간.">
+<title>도심당 · 도심 속 작은 예배당</title>
+<meta name="description" content="도심 한가운데 만남의 광장과 작은 예배당. 작은 양이 되어 잠시 들러 기도하고 가세요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="도심당">
+<meta property="og:title" content="도심당 · 도심 속 작은 예배당">
+<meta property="og:description" content="도심 한가운데 만남의 광장과 작은 예배당. 작은 양이 되어 잠시 들러 기도하고 가세요.">
+<meta name="claude:search" content="도심당(都心堂)은 PC와 모바일 가로 화면에서 즐기는 3D 온라인 가상 교회다. 도심 한가운데 광장 북쪽에 예배당, 서쪽에 카페, 동쪽에 학교·문화센터가 있고 도로에는 차가 오간다. 어린 양 캐릭터가 되어 분수와 벤치가 있는 만남의 광장에서 다른 사람과 인사하고, 대리석 기둥과 샹들리에가 있는 고급스러운 예배당 안에 들어가 기도하고 촛불을 켜고 종을 치고 오르간 찬송을 듣는다. 말씀은 저작권이 만료된 개역한글판. 온라인 절 산사와 비슷한 힐링형 가상 예배 공간.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -54,7 +59,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 </style>
 <div id="gate">
 <div class="gbox">
-<div><h2>어서 오세요</h2><p>작은 양이 되어 광장에서 인사하고, 예배당에 들어가 조용히 기도하다 가세요. 같은 시간에 들어온 사람의 양도 보여요.</p></div>
+<div><h2>도심당에 오신 걸 환영해요</h2><p style="color:var(--gold);margin-bottom:6px">도심 속 작은 예배당</p><p>작은 양이 되어 광장에서 인사하고, 예배당에 들어가 조용히 기도하다 가세요. 같은 시간에 들어온 사람의 양도 보여요.</p></div>
 <div>
 <label>함께할 양을 골라 주세요</label>
 <div class="wools" id="wools"></div>
@@ -338,7 +343,7 @@ const ACTS_UI={
  verse:showVerse,notes(){renderNotes();openS('sNotes')}
 };
 $('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();ACTS_UI[b.dataset.a]&&ACTS_UI[b.dataset.a]()});
-function setRail(){document.querySelectorAll('#rail button').forEach(b=>{b.hidden=!!b.dataset.sc&&b.dataset.sc!==me.sc});$('place').textContent=me.sc==='c'?'도심 속 작은 예배당':'만남의 광장'}
+function setRail(){document.querySelectorAll('#rail button').forEach(b=>{b.hidden=!!b.dataset.sc&&b.dataset.sc!==me.sc});$('place').textContent=me.sc==='c'?'도심당 예배당':'만남의 광장'}
 
 /* ================= who is here now: Supabase (own site) or Claude room (artifact) ================= */
 let room=null,peers=[],lastPres=0,presTimer=null,NET='solo';
@@ -635,7 +640,7 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
  box(3,4,.3,doorM,0,2,5.6,ch,'door');mesh(new T.CylinderGeometry(1.5,1.5,.3,24,1,false,0,Math.PI),doorM,0,4,5.6,ch,'door').rotation.set(Math.PI/2,0,-Math.PI/2);
  box(.05,4,.32,trimG,0,2,5.62,ch);[-.35,.35].forEach(x=>mesh(new T.SphereGeometry(.09,10,8),goldM,x,1.9,5.8,ch));
  [-2.1,2.1].forEach(x=>{cyl(.3,.34,5,wallW,x,2.5,5.8,ch,'door');box(.8,.3,.8,trimG,x,5.1,5.8,ch);box(.4,.55,.4,lampM,x*1.3,3,5.95,ch);glowSprite('#ffc874',1.8,1.8,.7,ch,x*1.3,3,6.1)});
- const plaque=new T.Mesh(new T.PlaneGeometry(4.2,.7),new T.MeshBasicMaterial({map:textTex('도심 속 작은 예배당',512,86,'700 52px "Gowun Batang",serif','#f2d28a','#2a2238')}));plaque.position.set(0,4.9,5.78);ch.add(plaque);
+ const plaque=new T.Mesh(new T.PlaneGeometry(4.2,.7),new T.MeshBasicMaterial({map:textTex('도심당 都心堂',512,86,'700 52px "Gowun Batang",serif','#f2d28a','#2a2238')}));plaque.position.set(0,4.9,5.78);ch.add(plaque);
  [0,1,2].forEach(i=>box(6-i*.6,.18,.6,stoneM,0,.09+i*.18,7.1-i*.5,ch));
  const dl=new T.PointLight('#ffc27a',1.1,12,1.6);dl.position.set(0,3.5,-13);S.add(dl);
  /* sign */
@@ -973,7 +978,7 @@ $('enter').addEventListener('click',()=>{
  audio();bell(.4);
  me.sc='p';me.x=0;me.z=11.5;me.r=Math.PI;me.path=[{x:r2((Math.random()-.5)*5),z:r2(7+Math.random()*2.5)}];me.target=-1;
  setRail();updCount();
- toast('만남의 광장에 오신 걸 환영해요');pres(true);
+ toast('도심당 만남의 광장에 오신 걸 환영해요');pres(true);
 });
 setRail();
 
