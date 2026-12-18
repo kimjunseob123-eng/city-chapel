@@ -45,11 +45,10 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .gbox h2{font:700 22px/1.2 "Gowun Batang",serif;margin:0 0 4px;color:var(--gold2)}
 .gbox p{margin:0;color:var(--mute);font-size:13px}
 .gbox label{font-size:13px;color:var(--mute)}
-#nick{width:100%;font:16px "Gowun Dodum",sans-serif;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#141c2e;color:var(--ink);margin:3px 0 8px}
 .wools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:3px 0 10px}
-.wools button{background:#141c2e;border:2px solid transparent;border-radius:10px;padding:5px 2px;font-size:11px;display:grid;justify-items:center;gap:2px;min-height:54px}
+.wools button{background:#141c2e;border:2px solid transparent;border-radius:12px;padding:8px 2px;font-size:12px;display:grid;justify-items:center;gap:4px;min-height:78px}
 .wools button[aria-pressed=true]{border-color:var(--gold)}
-.wools i{display:block;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.wools i{display:block;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
 .go{width:100%;background:linear-gradient(#f2d28a,#d9ad55);color:#2a1d08;border:0;border-radius:12px;padding:11px;font-weight:700;min-height:46px}
 @media(max-width:520px){.gbox{grid-template-columns:1fr}}
 </style>
@@ -57,9 +56,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <div class="gbox">
 <div><h2>어서 오세요</h2><p>작은 양이 되어 광장에서 인사하고, 예배당에 들어가 조용히 기도하다 가세요. 같은 시간에 들어온 사람의 양도 보여요.</p></div>
 <div>
-<label for="nick">이름 (양 위에 보여요)</label>
-<input id="nick" maxlength="10" placeholder="예: 준섭" autocomplete="off">
-<label>양 고르기</label>
+<label>함께할 양을 골라 주세요</label>
 <div class="wools" id="wools"></div>
 <button class="go" id="enter">광장으로 들어가기</button>
 </div>
@@ -202,10 +199,9 @@ let vIdx=Math.abs(Math.floor(new Date(today).getTime()/864e5))%VERSES.length;
 const GREETS=['안녕하세요','평안하세요','반가워요','함께 기도해요','오늘도 힘내세요','감사합니다','축복합니다','아멘'];
 
 /* ================= me ================= */
-let me={sc:'p',x:0,z:9,y:0,r:Math.PI,path:[],seat:-1,target:-1,goal:'',act:'idle',nick:LS.get('nick',''),wool:'white',say:{i:-1,n:0},emo:0};
+let me={sc:'p',x:0,z:9,y:0,r:Math.PI,path:[],seat:-1,target:-1,goal:'',act:'idle',nick:'',wool:'white',say:{i:-1,n:0},emo:0};
 const sw=LS.get('wool','white');if(WOOL[sw])me.wool=sw;
 let entered=false;
-$('nick').value=me.nick;
 const wb=$('wools');
 wb.innerHTML=Object.entries(WOOL).map(([k,w])=>`<button type="button" data-w="${k}" aria-pressed="${k===me.wool}"><i style="background:${w.body}"></i>${w.n}</button>`).join('');
 wb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;me.wool=b.dataset.w;wb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -356,7 +352,7 @@ const sbPeers=new Map(); /* id -> {meta, sim} */
 function sbState(){
  const a=me.act==='pray'?(me.seat>=0?'prays':'pray'):(me.act==='sit'?'sit':me.act==='walk'?'walk':'idle');
  const p=me.act==='walk'?me.path.slice(0,8).map(q=>[r2(q.x),r2(q.z)]):[];
- return{sc:me.sc,n:me.nick,w:me.wool,x:r2(me.x),z:r2(me.z),r:r2(me.r),a,c:stats.candles|0,h:hymnOn?1:0,p};
+ return{sc:me.sc,n:'',w:me.wool,x:r2(me.x),z:r2(me.z),r:r2(me.r),a,c:stats.candles|0,h:hymnOn?1:0,p};
 }
 function sigOf(s){return JSON.stringify(s.a==='walk'?{...s,x:0,z:0,r:0}:s)}
 function sbSend(force){
@@ -397,7 +393,7 @@ function sbOthers(){
    if(!s.path.length&&s.act==='walk')s.act='idle'}
   if(m.sc!==me.sc)continue;
   const a=String(m.a||'idle'),walking=s.act==='walk';
-  out.push({peer:id,x:clamp(s.x,-16,16),z:clamp(s.z,-16,16),r:walking?s.r:(typeof m.r==='number'?m.r:s.r),nick:String(m.n||'양').slice(0,10),wool:WOOL[m.w]?m.w:'white',act:walking?'walk':(a==='prays'?'pray':ACTS.has(a)&&a!=='walk'?a:'idle'),seated:!walking&&(a==='sit'||a==='prays'),c:clamp(m.c|0,0,15),h:m.h===1,sayI:P.sayI,sayN:P.sayN,emo:P.emo,idle:Date.now()-P.t>300000});
+  out.push({peer:id,x:clamp(s.x,-16,16),z:clamp(s.z,-16,16),r:walking?s.r:(typeof m.r==='number'?m.r:s.r),nick:(WOOL[m.w]||WOOL.white).n,wool:WOOL[m.w]?m.w:'white',act:walking?'walk':(a==='prays'?'pray':ACTS.has(a)&&a!=='walk'?a:'idle'),seated:!walking&&(a==='sit'||a==='prays'),c:clamp(m.c|0,0,15),h:m.h===1,sayI:P.sayI,sayN:P.sayN,emo:P.emo,idle:Date.now()-P.t>300000});
  }
  return out;
 }
@@ -406,7 +402,7 @@ function pres(force){
  if(!entered)return;
  if(NET==='sb'){sbSend(force);return}
  if(!room)return;
- const send=()=>{lastPres=Date.now();room.presence({sc:me.sc,nick:me.nick,wool:me.wool,x:r2(me.x),z:r2(me.z),r:r2(me.r),act:me.act,s:me.seat>=0?1:0,c:stats.candles|0,h:hymnOn?1:0,say:me.say,emo:me.emo|0}).catch(()=>{})};
+ const send=()=>{lastPres=Date.now();room.presence({sc:me.sc,nick:'',wool:me.wool,x:r2(me.x),z:r2(me.z),r:r2(me.r),act:me.act,s:me.seat>=0?1:0,c:stats.candles|0,h:hymnOn?1:0,say:me.say,emo:me.emo|0}).catch(()=>{})};
  if(force||Date.now()-lastPres>160)send();else{clearTimeout(presTimer);presTimer=setTimeout(send,170)}
 }
 function netFx(k,i){if(NET==='sb')sbFx(k,i)}
@@ -431,7 +427,7 @@ function others(){
   if(p.sameTab||p.kind!=='viewer')continue;
   const s=p.presence||{};if(s.sc!==me.sc||typeof s.x!=='number'||typeof s.z!=='number')continue;
   const say=s.say&&typeof s.say==='object'?s.say:{};
-  out.push({peer:p.peer,x:clamp(s.x,-16,16),z:clamp(s.z,-16,16),r:typeof s.r==='number'?s.r:Math.PI,nick:String(s.nick||'양').slice(0,10),wool:WOOL[s.wool]?s.wool:'white',act:ACTS.has(s.act)?s.act:'idle',seated:s.s===1,c:clamp(s.c|0,0,15),h:s.h===1,sayI:Number.isInteger(say.i)?say.i:-1,sayN:say.n|0,emo:s.emo|0,idle:Date.now()-p.updatedAt>120000});
+  out.push({peer:p.peer,x:clamp(s.x,-16,16),z:clamp(s.z,-16,16),r:typeof s.r==='number'?s.r:Math.PI,nick:(WOOL[s.wool]||WOOL.white).n,wool:WOOL[s.wool]?s.wool:'white',act:ACTS.has(s.act)?s.act:'idle',seated:s.s===1,c:clamp(s.c|0,0,15),h:s.h===1,sayI:Number.isInteger(say.i)?say.i:-1,sayN:say.n|0,emo:s.emo|0,idle:Date.now()-p.updatedAt>120000});
  }
  return out;
 }
@@ -936,7 +932,7 @@ function frame(now){
   const gy=me.seat>=0&&!me.path.length?(S.seats[me.seat].y||.08):groundY(me.sc,me.x,me.z);me.y+=(gy-me.y)*Math.min(1,dt*10);
   let dr=me.r-myLamb.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));myLamb.r+=dr*Math.min(1,dt*10);
   myLamb.x=me.x;myLamb.z=me.z;myLamb.y=me.y;
-  poseLamb(myLamb,{act:me.act,nick:me.nick,seated:me.seat>=0&&!me.path.length},t);
+  poseLamb(myLamb,{act:me.act,nick:'나',seated:me.seat>=0&&!me.path.length},t);
   if(me.act==='pray'&&rnd()<dt*5)fx.sparkle(me.x,me.y+1.3,me.z,1);
   if(S.cam.follow){const c=S.cam,tx=me.sc==='c'?me.x*.5:me.x,tz=me.sc==='c'?clamp(me.z-3.5,-7,3):me.z-3;c.target.x+=(tx-c.target.x)*Math.min(1,dt*3);c.target.z+=(tz-c.target.z)*Math.min(1,dt*3);placeCam()}
  }
@@ -971,16 +967,14 @@ requestAnimationFrame(frame);
 
 /* ================= enter ================= */
 $('enter').addEventListener('click',()=>{
- me.nick=($('nick').value.trim()||'작은 양').slice(0,10);
- LS.set('nick',me.nick);LS.set('wool',me.wool);
+ me.nick=WOOL[me.wool].n;LS.set('wool',me.wool);
  if(stats.last!==today){stats.days=(stats.days|0)+1;stats.last=today}
  saveStats();entered=true;$('gate').hidden=true;
  audio();bell(.4);
  me.sc='p';me.x=0;me.z=11.5;me.r=Math.PI;me.path=[{x:r2((Math.random()-.5)*5),z:r2(7+Math.random()*2.5)}];me.target=-1;
  setRail();updCount();
- toast(me.nick+'님, 만남의 광장에 오신 걸 환영해요');pres(true);
+ toast('만남의 광장에 오신 걸 환영해요');pres(true);
 });
-$('nick').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
 setRail();
 
 /* keep the visitor inside across a new version */
