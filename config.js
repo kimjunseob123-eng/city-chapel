@@ -4,5 +4,5 @@
    비워 두면 혼자 보는 모드로 열려요. */
 window.CHAPEL_CONFIG = {
   supabaseUrl: 'https://wmemdrvsyaiijkukjhmx.supabase.co',
-  supabaseKey: ''
+  supabaseKey: 'sb_publishable_opwsBDA7PakaKBPFAclbww__fQsbiGS'
 };
