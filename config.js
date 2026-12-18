@@ -3,6 +3,6 @@
    Publishable key는 웹사이트에 공개돼도 되는 키예요. secret key / service_role key는 절대 넣지 마세요.
    비워 두면 혼자 보는 모드로 열려요. */
 window.CHAPEL_CONFIG = {
-  supabaseUrl: '',
+  supabaseUrl: 'https://wmemdrvsyaiijkukjhmx.supabase.co',
   supabaseKey: ''
 };
