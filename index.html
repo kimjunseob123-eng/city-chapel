@@ -930,16 +930,17 @@ function makeRoom(R,kind){
   const mb=canvasTex(640,360,(x,w,h)=>{x.fillStyle='#2f4a3a';x.fillRect(0,0,w,h);x.strokeStyle='#a5794a';x.lineWidth=18;x.strokeRect(9,9,w-18,h-18);x.fillStyle='#f6f1e2';x.textAlign='center';x.font='700 54px "Gowun Batang",serif';x.fillText('이달의 식단표',w/2,110);x.font='400 34px "Gowun Dodum",sans-serif';x.fillText(String(CONTENT.restaurant.month||'').slice(0,20)||'매일 따뜻한 한 끼',w/2,180);x.fillStyle='#f2d28a';x.font='400 28px "Gowun Dodum",sans-serif';x.fillText('눌러서 자세히 보기',w/2,280)});
   box(5.4,3.1,.12,M('#a5794a'),0,2.6,-D+.1,null,'menu');const mm=new T.Mesh(new T.PlaneGeometry(5.1,2.85),new T.MeshBasicMaterial({map:mb}));mm.position.set(0,2.6,-D+.17);mm.userData.hit='menu';R.hits.push(mm);S.add(mm);
   const tabM=M('#8a5a36',{roughness:.5}),benchM=M('#6b4226');
-  [-3.4,3.4].forEach(x=>{box(1.4,.08,5,tabM,x,.78,-1,null,null);[[-.6,-3.3],[.6,-3.3],[-.6,1.3],[.6,1.3]].forEach(([dx,dz])=>box(.08,.74,.08,tabM,x+dx,.37,dz));
-   [-1,1].forEach(s=>{box(.4,.06,5,benchM,x+s*1.05,.46,-1);[-3.2,1.2].forEach(dz=>box(.36,.44,.08,benchM,x+s*1.05,.22,dz))});
+  [-3.4,3.4].forEach(x=>{box(1.4,.08,5,tabM,x,.78,-1,null,{k:'bench'});[[-.6,-3.3],[.6,-3.3],[-.6,1.3],[.6,1.3]].forEach(([dx,dz])=>box(.08,.74,.08,tabM,x+dx,.37,dz));
+   [-1,1].forEach(s=>{const bi=R.seats.length?R.seats[R.seats.length-1].b+1:0,bx=x+s*1.05;box(.4,.06,5,benchM,bx,.46,-1,null,{k:'bench',b:bi});[-3.2,1.2].forEach(dz=>box(.36,.44,.08,benchM,bx,.22,dz,null,{k:'bench',b:bi}));
+    [-3,-1.7,-.4,.9].forEach(z=>R.seats.push({x:bx,z,y:.46,r:-s*Math.PI/2,ax:bx+s*.75,az:z,b:bi}))});
    for(let k=0;k<4;k++){const z=-3+k*1.3;[-1,1].forEach(s=>{cyl(.2,.2,.04,M('#f6f1e6'),x+s*.38,.83,z);cyl(.12,.1,.05,M(s>0?'#d9a441':'#6f9a5a'),x+s*.38,.86,z)})}});
   R.obst=[[-4.7,-2.1,-3.8,1.8],[2.1,4.7,-3.8,1.8]];
  }else{
   const wb=canvasTex(640,320,(x,w,h)=>{x.fillStyle='#fbfbf8';x.fillRect(0,0,w,h);x.strokeStyle='#9aa6ad';x.lineWidth=14;x.strokeRect(7,7,w-14,h-14);x.fillStyle='#2f6f9e';x.textAlign='center';x.font='700 56px "Gowun Batang",serif';x.fillText('우리 공부방',w/2,120);x.fillStyle='#c0453b';x.font='400 34px "Gowun Dodum",sans-serif';x.fillText('오늘도 한 걸음씩 자라요',w/2,190);x.fillStyle='#3f8f6a';x.font='400 28px "Gowun Dodum",sans-serif';x.fillText('눌러서 사진 보기',w/2,262)});
   box(5.4,2.8,.1,M('#9aa6ad'),0,2.5,-D+.1,null,{k:'gallery'});const wm=new T.Mesh(new T.PlaneGeometry(5.2,2.6),new T.MeshBasicMaterial({map:wb}));wm.position.set(0,2.5,-D+.16);wm.userData.hit={k:'gallery'};R.hits.push(wm);S.add(wm);
   const deskM=M('#d8b98a',{roughness:.6}),legM=M('#7d8a91',{metalness:.4,roughness:.5}),chairM=M('#6aa0c8');
-  [-5,-2.7,2.7,5].forEach(x=>[-3.2,-.7].forEach(z=>{box(1.6,.06,.9,deskM,x,.74,z);[[-.7,-.38],[.7,-.38],[-.7,.38],[.7,.38]].forEach(([dx,dz])=>box(.05,.72,.05,legM,x+dx,.36,z+dz));
-   box(.5,.06,.5,chairM,x,.44,z+.75);box(.5,.5,.06,chairM,x,.72,z+1);box(.32,.04,.22,M(['#e8c547','#e57a6a','#7ab0e5'][Math.floor(rnd()*3)]),x-.3,.79,z-.1)}));
+  [-5,-2.7,2.7,5].forEach(x=>[-3.2,-.7].forEach(z=>{box(1.6,.06,.9,deskM,x,.74,z,null,{k:'bench'});[[-.7,-.38],[.7,-.38],[-.7,.38],[.7,.38]].forEach(([dx,dz])=>box(.05,.72,.05,legM,x+dx,.36,z+dz));
+   {const bi=R.seats.length;box(.5,.06,.5,chairM,x,.44,z+.75,null,{k:'bench',b:bi});box(.5,.5,.06,chairM,x,.72,z+1,null,{k:'bench',b:bi});R.seats.push({x,z:z+.75,y:.46,r:Math.PI,ax:x+(Math.abs(x)>4?Math.sign(x)*1.3:-Math.sign(x)*1.3),az:z+.75,b:bi})}box(.32,.04,.22,M(['#e8c547','#e57a6a','#7ab0e5'][Math.floor(rnd()*3)]),x-.3,.79,z-.1)}));
   const shelfM=M('#9b6b3f');[-7.2,7.2].forEach(x=>{box(2.2,3,.5,shelfM,x,1.5,-D+.35);for(let r=0;r<4;r++)for(let b=0;b<7;b++)box(.2,.5+rnd()*.15,.32,M(['#c0453b','#2f6f9e','#e8c547','#3f8f6a','#8a5aa0'][Math.floor(rnd()*5)]),x-.8+b*.26,.35+r*.72,-D+.45)});
   R.obst=[[-6,-1.7,-4,.6],[1.7,6,-4,.6]];
  }
@@ -1023,7 +1024,7 @@ const NPC=[];
  const mk=(sc,wi,o)=>NPC.push(Object.assign({sc,wool:ws[wi%ws.length],seat:-1,x:0,z:0,r:0,act:'idle',wait:1+Math.random()*4,path:[],goSeat:-1,L:null},o));
  const H=Math.PI/2,wallSpots=sd=>[-5,-2,1,4].map(z=>({x:sd*7.3,z,r:sd*H})).concat([{x:sd*4.2,z:-6.3,r:Math.PI},{x:sd*6.2,z:-6.3,r:Math.PI}]);
  /* 식당: 식탁에 앉은 양 3, 사진 보는 양 2 */
- [[4.45,-2.4,-H],[-4.45,.2,H],[-2.35,-1.4,-H]].forEach(([x,z,r],i)=>mk('r',i+1,{sitAt:{x,z,y:.46,r},x,z,r,say:['맛있어요','잘 먹겠습니다','감사합니다']}));
+ [[4.45,-1.7,-H],[-4.45,.9,H],[-2.35,-.4,-H]].forEach(([x,z,r],i)=>mk('r',i+1,{sitAt:{x,z,y:.46,r},x,z,r,say:['맛있어요','잘 먹겠습니다','감사합니다']}));
  [1,-1].forEach((sd,i)=>{const sp=wallSpots(sd),p=sp[i*2];mk('r',i+2,{spots:sp,x:p.x,z:p.z,r:p.r,say:['사진 예뻐요','아이들이 귀여워요']})});
  /* 공부방: 책상에 앉은 양 2, 사진 보는 양 2 */
  [[-2.7,-2.45],[5,.05]].forEach(([x,z],i)=>mk('s',i,{sitAt:{x,z,y:.46,r:Math.PI},x,z,r:Math.PI,say:['열심히 해요','오늘도 한 걸음씩']}));
@@ -1046,7 +1047,7 @@ function npcTick(t,dt){
    if(n.sc==='c'&&me.seat===n.seat){const i=C.seats.findIndex((s,k)=>!npcSeatBusy('c',k));if(i>=0)n.seat=i}
    if(n.wait<0){n.x=st.ax;n.z=st.az;n.seat=-1;n.act='idle';n.wait=2+Math.random()*3}}
   else if(n.path.length){const p=n.path[0],dx=p.x-n.x,dz=p.z-n.z,d=Math.hypot(dx,dz),sp=1.1*dt;n.act='walk';if(d>.01)n.r=Math.atan2(dx,dz);
-   if(d<=sp){n.x=p.x;n.z=p.z;n.path.shift();if(!n.path.length){if(n.goSeat>=0){n.seat=n.goSeat;n.goSeat=-1;n.wait=12+Math.random()*18}else{n.act='idle';n.wait=3+Math.random()*7}}}else{n.x+=dx/d*sp;n.z+=dz/d*sp}}
+   if(d<=sp){n.x=p.x;n.z=p.z;n.path.shift();if(!n.path.length){if(n.goSeat>=0&&me.sc===n.sc&&me.seat===n.goSeat)n.goSeat=-1;if(n.goSeat>=0){n.seat=n.goSeat;n.goSeat=-1;n.wait=12+Math.random()*18}else{n.act='idle';n.wait=3+Math.random()*7}}}else{n.x+=dx/d*sp;n.z+=dz/d*sp}}
   else{n.act='idle';n.wait-=dt;
    if(rnd()<dt*.025){showBubble(n.L,GREETS[Math.floor(Math.random()*GREETS.length)])}
    if(n.wait<0){if(Math.random()<.3){const free=P.seats.map((s,i)=>i).filter(i=>!npcSeatBusy('p',i));if(free.length){const i=free[Math.floor(Math.random()*free.length)];n.goSeat=i;npcRoute(n,P.seats[i].ax,P.seats[i].az);return}}
@@ -1109,7 +1110,7 @@ function tap(e){
   if(k.k==='photo'){openPhotos(k.g,k.i);return}
   if(k.k==='ad'){if(CONTENT.ad.length)openPhotos('ad',0);else openDonate();return}
   if(k==='fountain'){chime(true);fx.sparkle(0,2.6,0,14);toast('분수에 감사의 마음을 띄웠어요');return}
-  if(k.k==='pew'||k.k==='bench'){let best=-1,bd=1e9;S.seats.forEach((s,i)=>{if(k.k==='pew'&&(s.row!==k.row||Math.sign(s.x)!==k.side))return;if(k.k==='bench'&&s.b!==k.b)return;const d=Math.hypot(s.x-h.point.x,s.z-h.point.z);if(d<bd){bd=d;best=i}});if(pickMode&&me.sc==='c'){if(seatTaken(best)){toast('다른 양이 앉아 있어요. 다른 의자를 골라 주세요');return}pickMode=false;goSeat(best,'pray')}else goSeat(best);return}
+  if(k.k==='pew'||k.k==='bench'){let best=-1,bd=1e9;S.seats.forEach((s,i)=>{if(k.k==='pew'&&(s.row!==k.row||Math.sign(s.x)!==k.side))return;if(k.k==='bench'&&k.b!=null&&s.b!==k.b)return;const d=Math.hypot(s.x-h.point.x,s.z-h.point.z);if(d<bd){bd=d;best=i}});if(pickMode&&me.sc==='c'){if(seatTaken(best)){toast('다른 양이 앉아 있어요. 다른 의자를 골라 주세요');return}pickMode=false;goSeat(best,'pray')}else{if(me.sc!=='c'&&seatTaken(best)){const bs=S.seats[best];let alt=-1,ad=1e9;S.seats.forEach((q,i)=>{if(seatTaken(i)||i===me.seat)return;const d=Math.hypot(q.x-bs.x,q.z-bs.z)+(q.b===bs.b?0:3);if(d<ad){ad=d;alt=i}});if(alt<0){toast('빈자리가 없어요');return}best=alt;toast('옆 빈자리에 앉을게요')}goSeat(best)}return}
  }
  const p=new T.Vector3();if(!ray.ray.intersectPlane(floorPlane,p))return;
  walkTo(p.x,p.z);
@@ -1120,8 +1121,9 @@ function leavePath(){const pth=[];if(me.seat>=0){const s=SC[me.sc].seats[me.seat
 const lastPt=pth=>pth.length?pth[pth.length-1]:{x:me.x,z:me.z};
 function goSeat(i,goal){if(i<0)return;pickMode=false;const s=SC[me.sc].seats[i];const pth=leavePath();const lp=lastPt(pth);
  if(me.sc==='c'){if(Math.abs(lp.x)>LANE&&crossesRows(lp.z,s.az))pth.push({x:0,z:lp.z});pth.push({x:0,z:s.az})}
+ const ob=SC[me.sc].obst;if(ob){const zmax=Math.max(...ob.map(r=>r[3]))+.6,zmin=Math.min(...ob.map(r=>r[2]))-.6,wz=Math.abs(lp.z-zmax)<Math.abs(lp.z-zmin)?zmax:zmin;pth.push({x:lp.x,z:wz},{x:s.ax,z:wz})}
  pth.push({x:s.ax,z:s.az},{x:s.x,z:s.z});me.path=pth;me.target=i;me.goal=goal||''}
-function seatTaken(i){const s=SC[me.sc].seats[i];return NPC.some(n=>n.sc===me.sc&&n.seat===i)||others().some(o=>o.seated&&Math.hypot(o.x-s.x,o.z-s.z)<.45)}
+function seatTaken(i){const s=SC[me.sc].seats[i];return NPC.some(n=>n.sc===me.sc&&(n.seat===i||(n.sitAt&&Math.hypot(n.sitAt.x-s.x,n.sitAt.z-s.z)<.45)))||others().some(o=>o.seated&&Math.hypot(o.x-s.x,o.z-s.z)<.45)}
 fx.seatRandom=()=>{const free=C.seats.map((s,i)=>i).filter(i=>!seatTaken(i));if(!free.length){toast('빈자리가 없어요. 이 자리에서 기도해요');beginPray();return}goSeat(free[Math.floor(Math.random()*free.length)],'pray');toast('빈자리로 가고 있어요')};
 function walkTo(x,z,goal){
  pickMode=false;
