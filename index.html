@@ -239,8 +239,8 @@ let vIdx=Math.abs(Math.floor(new Date(today).getTime()/864e5))%VERSES.length;
 const GREETS=['안녕하세요','평안하세요','반가워요','함께 기도해요','오늘도 힘내세요','감사합니다','축복합니다','아멘'];
 
 /* 식당·공부방 전시 내용 — content.js에서 채워요 */
-const CONTENT=(()=>{const u=window.CENTER_CONTENT||{},r=u.restaurant||{},st=u.study||{},d=u.donate||{};const arr=v=>Array.isArray(v)?v:[];
- return{center:String(u.center||''),restaurant:{month:String(r.month||''),meals:arr(r.meals),photos:arr(r.photos)},study:{study:arr(st.study),trip:arr(st.trip)},donate:{restaurant:String(d.restaurant||''),study:String(d.study||''),how:String(d.how||''),account:String(d.account||''),contact:String(d.contact||'')}}})();
+const CONTENT=(()=>{const u=window.CENTER_CONTENT||{},r=u.restaurant||{},st=u.study||{},d=u.donate||{},bd=u.board||{};const arr=v=>Array.isArray(v)?v:[];
+ return{center:String(u.center||''),restaurant:{month:String(r.month||''),meals:arr(r.meals),photos:arr(r.photos)},study:{study:arr(st.study),trip:arr(st.trip)},donate:{restaurant:String(d.restaurant||''),study:String(d.study||''),how:String(d.how||''),account:String(d.account||''),contact:String(d.contact||'')},board:{notices:arr(bd.notices).map(v=>String(v||'').slice(0,60)).filter(Boolean),thanks:arr(bd.thanks).map(v=>String(v||'').slice(0,40)).filter(Boolean)}}})();
 function safeSrc(s){s=String(s||'');if(/^https:\/\//.test(s))return s;if(/^[\w\-./가-힣 ()]+$/.test(s)&&!s.includes('..')&&!s.startsWith('/'))return s;return ''}
 function photoList(g){return g==='meal'?CONTENT.restaurant.photos:g==='trip'?CONTENT.study.trip:CONTENT.study.study}
 
@@ -373,9 +373,9 @@ function renderNotes(){
 }
 function setTxt(id,v,ph){const e=$(id);e.textContent=v||ph||'';e.classList.toggle('ph',!v)}
 function openDonate(){
- const k=me.sc==='s'?'study':'restaurant',D=CONTENT.donate;
- $('dCenter').textContent=CONTENT.center?CONTENT.center+(k==='study'?' 공부방':' 식당'):'';
- setTxt('dIntro',D[k],k==='study'?'아이들이 마음껏 배우고 세상을 경험할 수 있도록 함께해 주세요':'아이들이 매일 따뜻한 한 끼를 먹을 수 있도록 함께해 주세요');
+ const k=me.sc==='s'?'study':me.sc==='r'?'restaurant':'',D=CONTENT.donate;
+ $('dCenter').textContent=CONTENT.center?CONTENT.center+(k==='study'?' 공부방':k?' 식당':''):'';
+ if(!k){setTxt('dIntro','','아이들의 따뜻한 한 끼와 배움, 세상을 만나는 체험에 함께해 주세요')}else setTxt('dIntro',D[k],k==='study'?'아이들이 마음껏 배우고 세상을 경험할 수 있도록 함께해 주세요':'아이들이 매일 따뜻한 한 끼를 먹을 수 있도록 함께해 주세요');
  setTxt('dHow',D.how,'준비 중이에요');setTxt('dAcc',D.account,'준비 중이에요');setTxt('dContact',D.contact,'준비 중이에요');
  openS('sDonate');
 }
@@ -577,7 +577,7 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
  const dropN=60,dropP=new Float32Array(dropN*3),drops=[];for(let i=0;i<dropN;i++)drops.push({a:rnd()*Math.PI*2,t:rnd()});
  const dropG=new T.BufferGeometry();dropG.setAttribute('position',new T.BufferAttribute(dropP,3));
  S.add(new T.Points(dropG,new T.PointsMaterial({color:'#d8f0ff',size:.08,transparent:true,opacity:.8,depthWrite:false})));
- P.anim=(t,dt)=>{if(P.cars)P.cars(t,dt);if(P.clouds)P.clouds.rotation.y=t*.004;if(P.blink)P.blink.forEach((b,i)=>b.material.opacity=(Math.sin(t*2+i)>.6)?.95:.1);if(P.clock&&(t|0)%5===0)P.clock();waterTex.offset.set(Math.sin(t*.4)*.02,Math.cos(t*.3)*.02);jet.scale.y=1+Math.sin(t*3)*.05;
+ P.anim=(t,dt)=>{if(P.cars)P.cars(t,dt);if(P.board)P.board(t);if(P.clouds)P.clouds.rotation.y=t*.004;if(P.blink)P.blink.forEach((b,i)=>b.material.opacity=(Math.sin(t*2+i)>.6)?.95:.1);if(P.clock&&(t|0)%5===0)P.clock();waterTex.offset.set(Math.sin(t*.4)*.02,Math.cos(t*.3)*.02);jet.scale.y=1+Math.sin(t*3)*.05;
   drops.forEach((d,i)=>{d.t=(d.t+dt*.7)%1;const r=.2+d.t*.9;dropP[i*3]=Math.cos(d.a)*r;dropP[i*3+1]=2.7+d.t*.5-d.t*d.t*1.6;dropP[i*3+2]=Math.sin(d.a)*r});dropG.attributes.position.needsUpdate=true};
  /* benches (seatable) */
  const woodM=M('#7a4b2c'),ironM=M('#2b2a2e',{metalness:.6,roughness:.5});
@@ -700,6 +700,35 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
  }
 
  /* the church */
+ /* 전광판 — 예배당 뒤, 후원 소식 */
+ {
+  const BW=34,BH=13.5,BY=31,BZ=-32.4,cw=1024,chh=Math.round(cw*BH/BW);
+  const cvs=document.createElement('canvas');cvs.width=cw;cvs.height=chh;const x=cvs.getContext('2d');
+  const tex=new T.CanvasTexture(cvs);tex.anisotropy=4;
+  const dots=document.createElement('canvas');dots.width=cw;dots.height=chh;{const d=dots.getContext('2d');d.fillStyle='rgba(0,0,0,.38)';for(let yy=0;yy<chh;yy+=4)d.fillRect(0,yy,cw,1);for(let xx=0;xx<cw;xx+=4)d.fillRect(xx,0,1,chh)}
+  const B=CONTENT.board,notes=B.notices.length?B.notices:['도심당에 오신 것을 환영해요','아이들의 따뜻한 한 끼에 함께해 주세요','공부방 아이들의 배움과 체험을 응원해 주세요','후원 안내는 식당·공부방 안내판에서 볼 수 있어요'];
+  const tick=(B.thanks.length?B.thanks.map(t=>'♥ '+t):['♥ 함께해 주시는 모든 후원자분들께 감사드립니다','♥ 오늘도 도심당에 들러 주셔서 고마워요']).join('        ');
+  const fit=(t,max,size,w)=>{let f=size;do{x.font=`700 ${f}px "Gowun Dodum",sans-serif`;f-=4}while(x.measureText(t).width>max&&f>24);return x.measureText(t).width};
+  let last=-1;
+  const draw=t=>{
+   x.fillStyle='#07090d';x.fillRect(0,0,cw,chh);
+   x.fillStyle='#16202c';x.fillRect(0,0,cw,64);x.fillStyle='#ffb52e';x.font='700 38px "Gowun Dodum",sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText('도심당 소식',28,33);
+   x.textAlign='right';x.fillStyle='#ff5a4a';x.fillText('● LIVE',cw-28,33);
+   const n=notes.length,p=t/6,i=Math.floor(p)%n,f=p-Math.floor(p),al=f<.1?f/.1:f>.9?(1-f)/.1:1;
+   x.globalAlpha=al;x.textAlign='center';x.fillStyle='#fff3c4';x.shadowColor='#ffcf5a';x.shadowBlur=18;fit(notes[i],cw-80,92);x.fillText(notes[i],cw/2,chh*.47);x.shadowBlur=0;x.globalAlpha=1;
+   x.fillStyle='#ffd04a';for(let k=0;k<n;k++){x.globalAlpha=k===i?1:.3;x.beginPath();x.arc(cw/2+(k-(n-1)/2)*26,chh*.47+66,6,0,7);x.fill()}x.globalAlpha=1;
+   x.fillStyle='#0f1a14';x.fillRect(0,chh-66,cw,66);x.fillStyle='#6dff9a';x.font='700 36px "Gowun Dodum",sans-serif';x.textAlign='left';
+   const tw=x.measureText(tick).width+160;for(let o=-((t*110)%tw);o<cw;o+=tw)x.fillText(tick,o,chh-33);
+   x.drawImage(dots,0,0);tex.needsUpdate=true};
+  draw(0);
+  const g=new T.Group();g.position.set(0,0,BZ);S.add(g);
+  const frameM=M('#2a2e36',{metalness:.6,roughness:.4}),postM=M('#8a929c',{metalness:.5,roughness:.5});
+  [-BW/2+4,BW/2-4].forEach(px=>{box(1.6,BY-BH/2,1.6,postM,px,(BY-BH/2)/2,-.8,g);[-1,1].forEach(s=>box(.15,BY-BH/2,.15,postM,px+s*.5,(BY-BH/2)/2,-.1,g))});
+  box(BW+1.2,BH+1.2,1,frameM,0,BY,-.6,g,'board');box(BW+1.6,.6,1.4,frameM,0,BY+BH/2+.8,-.6,g);
+  const scr=new T.Mesh(new T.PlaneGeometry(BW,BH),new T.MeshBasicMaterial({map:tex,fog:false}));scr.position.set(0,BY,-.05);scr.userData.hit='board';P.hits.push(scr);g.add(scr);
+  [-BW/3,0,BW/3].forEach(lx=>box(1.2,.5,.6,frameM,lx,BY+BH/2+1.3,-.3,g));
+  P.board=t=>{const q=Math.floor(t*20);if(q!==last){last=q;draw(t)}};
+ }
  const ch=new T.Group();ch.position.set(0,0,-20);S.add(ch);
  const wallW=M('#e9e1d2',{roughness:.7}),roofM=M('#3a3f55',{roughness:.6}),trimG=M('#b89a62',{metalness:.3,roughness:.5});
  box(11,7.5,11,wallW,0,3.75,0,ch,'door');
@@ -985,7 +1014,7 @@ function placeCam(){
  if(c.solids){if(!c.occ)c.occ=SC[me.sc].hits.filter(m=>['door','cafe','school'].includes(m.userData.hit));
   const dir=tmpV.clone().sub(c.target),len=dir.length();dir.normalize();occRay.set(c.target,dir);occRay.far=len;
   const oh=occRay.intersectObjects(c.occ,false)[0];if(oh){r=Math.max(3,oh.distance-.6);tmpV.copy(c.target).addScaledVector(dir,r)}}
- cam.position.copy(tmpV);cam.lookAt(c.target);
+ cam.position.copy(tmpV);if(me.sc==='p'){const lift=clamp((.34-c.el)/.26,0,1)*r*.38;cam.lookAt(c.target.x,c.target.y+lift,c.target.z)}else cam.lookAt(c.target);
  const f=Math.min(92,baseFov*(1+(c.rad/r-1)*.45));if(Math.abs(cam.fov-f)>.01){cam.fov=f;cam.updateProjectionMatrix()}
 }
 function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;baseFov=w/h<1?72:55;cam.fov=baseFov;cam.updateProjectionMatrix();
@@ -998,7 +1027,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});const c=curCam();
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)c.rad=clamp(d/pinch0,c.radBase*.4,c.radBase*2.4);placeCam();return}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>7)drag.moved=true;
- if(drag.moved){c.az=me.sc==='p'?drag.az-dx*.006:clamp(drag.az-dx*.006,-1.2,1.2);c.el=clamp(drag.el+dy*.005,.12,1.2);placeCam()}});
+ if(drag.moved){c.az=me.sc==='p'?drag.az-dx*.006:clamp(drag.az-dx*.006,-1.2,1.2);c.el=clamp(drag.el+dy*.005,me.sc==='p'?.08:.12,1.2);placeCam()}});
 function ptrEnd(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size===0){if(drag&&!drag.moved)tap(e);drag=null;pinch0=0}}
 cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();const c=curCam();c.rad=clamp(c.rad*(1+e.deltaY*.001),c.radBase*.4,c.radBase*2.4);placeCam()},{passive:false});
@@ -1023,7 +1052,7 @@ function tap(e){
   if(k==='cafe'){walkTo(-15,0,'enterR');return}
   if(k==='school'){walkTo(15.4,0,'enterS');return}
   if(k==='menu'){openMenu();return}
-  if(k==='donate'){openDonate();return}
+  if(k==='donate'||k==='board'){openDonate();return}
   if(k.k==='gallery'){openPhotos('study');return}
   if(k.k==='photo'){openPhotos(k.g,k.i);return}
   if(k==='fountain'){chime(true);fx.sparkle(0,2.6,0,14);toast('분수에 감사의 마음을 띄웠어요');return}
