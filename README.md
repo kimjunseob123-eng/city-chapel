@@ -9,3 +9,8 @@
 
 ## 사이트 켜기 (GitHub Pages)
 Settings → Pages → Branch: `main` / `(root)` → Save
+
+## 식당·공부방 사진과 후원 안내 바꾸는 법
+1. `photos` 폴더에 사진을 올려요 (Add file → Upload files)
+2. `content.js`를 열어 사진 파일 이름과 설명, 식단표, 후원 안내를 적어요
+3. 아이들 사진은 보호자 동의를 받은 것만 올리고, 이름·학교 같은 개인정보는 적지 않아요
