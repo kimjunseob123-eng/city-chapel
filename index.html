@@ -1019,7 +1019,15 @@ fx.bubble=(who,text)=>{if(who==='me'&&myLamb)showBubble(myLamb,text)};
 const NPC=[];
 {const ws=Object.keys(WOOL);
  for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.4,rr=6+(i%3)*2;NPC.push({sc:'p',wool:ws[(i+1)%ws.length],x:Math.cos(a)*rr,z:Math.sin(a)*rr,r:Math.random()*6,act:'idle',wait:1+Math.random()*5,path:[],seat:-1,goSeat:-1,L:null})}
- [2,13].forEach((si,i)=>NPC.push({sc:'c',wool:ws[(i+2)%ws.length],seatIdx:si,seat:-1,x:0,z:0,r:Math.PI,act:'pray',wait:1e9,path:[],goSeat:-1,L:null}));}
+ [2,13].forEach((si,i)=>NPC.push({sc:'c',wool:ws[(i+2)%ws.length],seatIdx:si,seat:-1,x:0,z:0,r:Math.PI,act:'pray',wait:1e9,path:[],goSeat:-1,L:null}));
+ const mk=(sc,wi,o)=>NPC.push(Object.assign({sc,wool:ws[wi%ws.length],seat:-1,x:0,z:0,r:0,act:'idle',wait:1+Math.random()*4,path:[],goSeat:-1,L:null},o));
+ const H=Math.PI/2,wallSpots=sd=>[-5,-2,1,4].map(z=>({x:sd*7.3,z,r:sd*H})).concat([{x:sd*4.2,z:-6.3,r:Math.PI},{x:sd*6.2,z:-6.3,r:Math.PI}]);
+ /* 식당: 식탁에 앉은 양 3, 사진 보는 양 2 */
+ [[4.45,-2.4,-H],[-4.45,.2,H],[-2.35,-1.4,-H]].forEach(([x,z,r],i)=>mk('r',i+1,{sitAt:{x,z,y:.46,r},x,z,r,say:['맛있어요','잘 먹겠습니다','감사합니다']}));
+ [1,-1].forEach((sd,i)=>{const sp=wallSpots(sd),p=sp[i*2];mk('r',i+2,{spots:sp,x:p.x,z:p.z,r:p.r,say:['사진 예뻐요','아이들이 귀여워요']})});
+ /* 공부방: 책상에 앉은 양 2, 사진 보는 양 2 */
+ [[-2.7,-2.45],[5,.05]].forEach(([x,z],i)=>mk('s',i,{sitAt:{x,z,y:.46,r:Math.PI},x,z,r:Math.PI,say:['열심히 해요','오늘도 한 걸음씩']}));
+ [-1,1].forEach((sd,i)=>{const sp=wallSpots(sd),p=sp[1+i*2];mk('s',i+3,{spots:sp,x:p.x,z:p.z,r:p.r,say:['체험 재밌었겠다','멋져요']})});}
 function npcSeatBusy(sc,i){const S=SC[sc],st=S.seats[i];if(!st)return true;if(NPC.some(n=>n.sc===sc&&(n.seat===i||n.goSeat===i)))return true;if(sc===me.sc&&me.seat===i)return true;if(sc===me.sc&&others().some(o=>o.seated&&Math.hypot(o.x-st.x,o.z-st.z)<.45))return true;return false}
 function npcRoute(n,x,z){const a0=Math.atan2(n.z,n.x),a1=Math.atan2(z,x);let da=Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0));n.path=[];
  if(Math.abs(da)>1){const steps=Math.ceil(Math.abs(da)/1);for(let k=1;k<steps;k++){const a=a0+da*k/steps,rr=Math.max(6,(Math.hypot(n.x,n.z)+Math.hypot(x,z))/2);n.path.push({x:Math.cos(a)*rr,z:Math.sin(a)*rr})}}
@@ -1029,7 +1037,12 @@ function npcTick(t,dt){
  NPC.forEach(n=>{
   if(n.sc!==me.sc){if(n.L){disposeLamb(n.L);n.L=null}return}
   if(!n.L){n.L=makeLamb(S.scene,n.wool,false);if(n.sc==='c'&&n.seat<0){const i=npcSeatBusy('c',n.seatIdx)?C.seats.findIndex((s,k)=>!npcSeatBusy('c',k)):n.seatIdx;n.seat=i}n.L.x=n.x;n.L.z=n.z;n.L.r=n.r}
-  if(n.seat>=0){const st=S.seats[n.seat];n.x=st.x;n.z=st.z;n.r=st.r;n.act=n.sc==='c'?'pray':'sit';n.wait-=dt;
+  if(n.sitAt){n.act='sit';n.x=n.sitAt.x;n.z=n.sitAt.z;n.r=n.sitAt.r;if(rnd()<dt*.02)showBubble(n.L,n.say[Math.floor(Math.random()*n.say.length)])}
+  else if(n.spots&&!n.path.length){n.act='idle';n.wait-=dt;if(rnd()<dt*.015)showBubble(n.L,n.say[Math.floor(Math.random()*n.say.length)]);
+   if(n.wait<0){const c=n.spots.filter(p=>Math.hypot(p.x-n.x,p.z-n.z)>.5);const p=c[Math.floor(Math.random()*c.length)];n.path=[{x:p.x,z:p.z}];n.face=p.r}}
+  else if(n.spots){const p=n.path[0],dx=p.x-n.x,dz=p.z-n.z,d=Math.hypot(dx,dz),sp=.9*dt;n.act='walk';if(d>.01)n.r=Math.atan2(dx,dz);
+   if(d<=sp){n.x=p.x;n.z=p.z;n.path=[];n.r=n.face;n.act='idle';n.wait=4+Math.random()*7}else{n.x+=dx/d*sp;n.z+=dz/d*sp}}
+  else if(n.seat>=0){const st=S.seats[n.seat];n.x=st.x;n.z=st.z;n.r=st.r;n.act=n.sc==='c'?'pray':'sit';n.wait-=dt;
    if(n.sc==='c'&&me.seat===n.seat){const i=C.seats.findIndex((s,k)=>!npcSeatBusy('c',k));if(i>=0)n.seat=i}
    if(n.wait<0){n.x=st.ax;n.z=st.az;n.seat=-1;n.act='idle';n.wait=2+Math.random()*3}}
   else if(n.path.length){const p=n.path[0],dx=p.x-n.x,dz=p.z-n.z,d=Math.hypot(dx,dz),sp=1.1*dt;n.act='walk';if(d>.01)n.r=Math.atan2(dx,dz);
@@ -1039,8 +1052,8 @@ function npcTick(t,dt){
    if(n.wait<0){if(Math.random()<.3){const free=P.seats.map((s,i)=>i).filter(i=>!npcSeatBusy('p',i));if(free.length){const i=free[Math.floor(Math.random()*free.length)];n.goSeat=i;npcRoute(n,P.seats[i].ax,P.seats[i].az);return}}
     const a=Math.random()*Math.PI*2,rr=4.6+Math.random()*6.6;npcRoute(n,Math.cos(a)*rr,Math.sin(a)*rr)}}
   const L=n.L,k=Math.min(1,dt*10);L.x=n.x;L.z=n.z;let dr=n.r-L.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));L.r+=dr*k;
-  const gy=n.seat>=0?(S.seats[n.seat].y||.42):groundY(me.sc,n.x,n.z);L.y=(L.y||gy)+(gy-(L.y||gy))*k;
-  poseLamb(L,{act:n.act,nick:'',seated:n.seat>=0},t);L.lab.visible=false});
+  const gy=n.sitAt?n.sitAt.y:n.seat>=0?(S.seats[n.seat].y||.42):groundY(me.sc,n.x,n.z);L.y=(L.y||gy)+(gy-(L.y||gy))*k;
+  poseLamb(L,{act:n.act,nick:'',seated:n.seat>=0||!!n.sitAt},t);L.lab.visible=false});
 }
 /* ---------- camera ---------- */
 const tmpV=new T.Vector3(),occRay=new T.Raycaster();let baseFov=55;
