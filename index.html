@@ -36,6 +36,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .hud h1{margin:0;font:700 clamp(18px,2.6vw,26px)/1.1 "Gowun Batang",serif;color:var(--gold2)}
 .hud p{margin:0;font-size:13px;color:#e8e3d6}
 .hud b{color:var(--gold2);font-weight:400}
+.net{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0b040;margin:0 4px 1px 0;vertical-align:middle}.net.on{background:#5fd17a}.net.off{background:#9aa0aa}
 </style>
 <div id="app">
 <div id="view">
@@ -384,7 +385,8 @@ function sbStart(cfg){
    updCount();
   });
   sbCh.on('broadcast',{event:'fx'},({payload})=>{const P=payload&&sbPeers.get(String(payload.id));if(!P)return;if(payload.k==='say'&&Number.isInteger(payload.i)){P.sayI=payload.i;P.sayN++}if(payload.k==='emo')P.emo++});
-  sbCh.subscribe(s=>{if(s==='SUBSCRIBED'){NET='sb';sbSend(true);updCount()}});
+  sbCh.subscribe(s=>{if(s==='SUBSCRIBED'){NET='sb';sbSend(true)}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){NET='sb-wait'}updCount()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(NET==='sb')sbSend(true);else{try{sbCh.subscribe()}catch(e){}}}});
   addEventListener('pagehide',()=>{try{sbCh.untrack()}catch(e){}});
  }catch(e){NET='solo'}
 }
@@ -415,7 +417,8 @@ function updCount(){
  let all=1,here=1;
  if(NET==='sb'){const ms=[...sbPeers.values()].map(P=>P.meta).filter(Boolean);all=ms.length+1;here=ms.filter(m=>m.sc===me.sc).length+1}
  else if(room){const vs=peers.filter(p=>p.kind==='viewer');all=Math.max(1,vs.length);here=Math.max(1,vs.filter(p=>p.sameTab||((p.presence||{}).sc===me.sc)).length)}
- $('here').innerHTML=`여기 <b>${entered?here:0}</b>명 · 전체 <b>${all}</b>명`;
+ const st=NET==='sb'?'<i class="net on"></i>함께 보기 연결됨':NET==='sb-wait'?'<i class="net"></i>연결 중…':NET==='room'?'':'<i class="net off"></i>혼자 보기 모드';
+ $('here').innerHTML=`여기 <b>${entered?here:0}</b>명 · 전체 <b>${all}</b>명`+(st?` · ${st}`:'');
 }
 const CFG=window.CHAPEL_CONFIG||{};
 if(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase){NET='sb-wait';sbStart(CFG)}
