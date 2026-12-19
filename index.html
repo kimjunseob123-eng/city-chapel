@@ -732,12 +732,12 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
  const ch=new T.Group();ch.position.set(0,0,-20);S.add(ch);
  const wallW=M('#e9e1d2',{roughness:.7}),roofM=M('#3a3f55',{roughness:.6}),trimG=M('#b89a62',{metalness:.3,roughness:.5});
  /* 대예배당 외관 — 꼭대기 십자가 = 전광판 아래 끝(24.25) */
- box(16,14,12,wallW,0,7,-.25,ch,'door');
+ box(16,14,11.4,wallW,0,7,-.25,ch,'door');
  const gS=new T.Shape();gS.moveTo(-8.7,0);gS.lineTo(8.7,0);gS.lineTo(0,5.2);gS.lineTo(-8.7,0);
  mesh(new T.ExtrudeGeometry(gS,{depth:12.8,bevelEnabled:false}),roofM,0,14,-6.65,ch);
  const pdS=new T.Shape();pdS.moveTo(-7.8,0);pdS.lineTo(7.8,0);pdS.lineTo(0,4.5);pdS.lineTo(-7.8,0);
  const pd=new T.Mesh(new T.ShapeGeometry(pdS),wallW);pd.position.set(0,14.25,6.2);ch.add(pd);
- box(16.8,.5,.9,trimG,0,14,5.9,ch);box(16.4,.35,.7,trimG,0,7.9,5.85,ch);box(16.6,.6,.8,trimG,0,.3,5.85,ch);
+ box(16.8,.5,.9,trimG,0,14,5.9,ch);box(16.4,.35,.7,trimG,0,7.9,5.85,ch);[-1,1].forEach(s=>box(6.4,.6,.8,trimG,s*5.1,.3,5.85,ch));
  [-7.6,-4,4,7.6].forEach(x=>box(.8,13.6,.6,trimG,x,6.9,5.9,ch));
  const rose=new T.Mesh(new T.CircleGeometry(2.3,48),new T.MeshBasicMaterial({map:glassTex(['#2f6f9e','#e7a93b','#b9463f','#3f8f6a','#5a4f9e','#f0cf6e'],true)}));rose.position.set(0,10.8,5.78);ch.add(rose);
  const rr=new T.Mesh(new T.TorusGeometry(2.35,.16,8,48),trimG);rr.position.set(0,10.8,5.8);ch.add(rr);
@@ -750,10 +750,10 @@ const P={scene:new T.Scene(),hits:[],seats:[]};B=P;
  box(.22,1.15,.22,goldM,0,23.68,3.4,ch);box(.9,.2,.2,goldM,0,23.9,3.4,ch);
  /* 양옆 날개 건물 + 모서리 탑 */
  [-1,1].forEach(s=>{
-  box(7,10,11,wallW,s*11.5,5,-.75,ch,'door');box(7.4,.5,11.4,trimG,s*11.5,10.25,-.75,ch);box(7.2,.5,.7,trimG,s*11.5,.25,4.85,ch);
+  box(7,10,11,wallW,s*11.5,5,-.75,ch);box(7.4,.5,11.4,trimG,s*11.5,10.25,-.75,ch);box(7.2,.5,.7,trimG,s*11.5,.25,4.85,ch);
   for(let k=0;k<6;k++)box(.4,.6,.4,trimG,s*(8.4+k*1.24),10.8,4.7,ch);
   [s*9.9,s*12.9].forEach(x=>{const g=new T.Mesh(new T.PlaneGeometry(1.2,3.2),new T.MeshBasicMaterial({map:wideG}));g.position.set(x,4.6,4.77);ch.add(g);mesh(new T.CircleGeometry(.6,16,0,Math.PI),new T.MeshBasicMaterial({map:wideG}),x,6.2,4.77,ch);box(1.5,.18,.3,trimG,x,2.9,4.85,ch)});
-  box(2.6,13.4,2.6,wallW,s*15.2,6.7,4,ch,'door');box(3,.4,3,trimG,s*15.2,13.4,4,ch);
+  box(2.6,13.4,2.6,wallW,s*15.2,6.7,4,ch);box(3,.4,3,trimG,s*15.2,13.4,4,ch);
   mesh(new T.ConeGeometry(2,3.4,4),roofM,s*15.2,15.3,4,ch).rotation.y=Math.PI/4;
   const tw=new T.Mesh(new T.PlaneGeometry(.8,2),new T.MeshBasicMaterial({map:tallG}));tw.position.set(s*15.2,9.5,5.31);ch.add(tw);
  });
